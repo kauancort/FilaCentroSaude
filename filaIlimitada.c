@@ -66,8 +66,21 @@ void newPassword(Queue *q, int password, char *name) {
 }
 
 
+void getTicket(Queue *q, char *name) {
+    printf("\n");
+    printf("╔══════════════════════════════╗\n");
+    printf("║        SENHA GERADA          ║\n");
+    printf("╠══════════════════════════════╣\n");
 
-
+        if (isPreferential == true)
+        {
+    printf("║  Senha: P%03d                ║\n", number);
+        } else{
+    printf("║  Senha: C%03d                 ║\n", number);
+        }
+    printf("║  Nome : %-20s ║\n", name);
+    printf("╚══════════════════════════════╝\n");
+}
 
 
 void catchNextInQueue (Queue *q) {
@@ -84,7 +97,19 @@ void catchNextInQueue (Queue *q) {
     if (q -> first == NULL)
         q -> end = NULL;
 
-    printf("Chamando senha %03d - %s!\n", tmp->password, tmp->name);
+    printf("\n");
+    printf("╔══════════════════════════════╗\n");
+    printf("║        CHAMANDO SENHA        ║\n");
+    printf("╠══════════════════════════════╣\n");
+    if (isPreferential == true)
+    {
+        printf("║  Senha: P%03d                ║\n", number);
+    } else{
+        printf("║  Senha: C%03d                ║\n", number);
+    }
+    
+    printf("║  Nome : %-20s ║\n", tmp->name);
+    printf("╚══════════════════════════════╝\n");
     q -> TotalNumberCalls++;
     free(tmp);
 }
@@ -136,8 +161,8 @@ int main() {
 
     bool x = true;
 
-    Queue q;
-    initQueue(&q);
+    Queue commonLine;
+    initQueue(&commonLine);
 
  
 
@@ -153,7 +178,8 @@ int main() {
             printf("╠══════════════════════════════╣\n");
             printf("║  [1] Inserir usuario         ║\n");
             printf("║  [2] Chamar senha            ║\n");
-            printf("║  [3] Sair                    ║\n");
+            printf("║  [3] Ver fila                ║\n");
+            printf("║  [4] Sair                    ║\n");
             printf("╚══════════════════════════════╝\n");
             printf("Escolha uma opcao: ");
         
@@ -170,27 +196,47 @@ int main() {
                 printf("╔══════════════════════════════╗\n");
                 printf("║        TIPO DE SENHA         ║\n");
                 printf("╠══════════════════════════════╣\n");
-                printf("║  [1] Senha Preferencial      ║\n");
-                printf("║  [2] Senha Comum             ║\n");
+                printf("║  [1] Senha Comum             ║\n");
+                printf("║  [2] Senha Preferencial      ║\n");
                 printf("╚══════════════════════════════╝\n");
                 printf("Escolha uma opcao: ");
                 scanf("%d", &z);
 
                 if (z == 1)
                 {
-                    isPreferential = true;
-                } else {
                     isPreferential = false;
+                } else {
+                    isPreferential = true;
                 }
                 
                 char name[15];
                 printf("digite seu nome: ");
                     scanf("%s", name);
-                newPassword(&q, addPassword(), name);
-            
-                break;
+                newPassword(&commonLine, addPassword(), name);
 
+                getTicket(&commonLine, name);
+
+                printf("\nPressione ENTER para continuar...");
+                    getchar();
+                    getchar();
+                
+                break;
+            case 2:
+                
+                catchNextInQueue(&commonLine);
+                    printf("\nPressione ENTER para continuar...");
+                    getchar();
+                    getchar();
+
+                break;
             case 3:
+                
+                printQueue(&commonLine);
+                printf("\nPressione ENTER para continuar...");
+                    getchar();
+                    getchar();
+                break;
+            case 4:
                 x = false;
                 break;
 
@@ -206,20 +252,7 @@ int main() {
 
 
     
-    newPassword(&q, addPassword(), "wesley");
-    newPassword(&q, addPassword(), "carlos");
-
-    printQueue(&q);
-
-    catchNextInQueue(&q);
-
-    printQueue(&q);
-    catchNextInQueue(&q);
-    printQueue(&q);
-
-       printQueue(&q);
-    catchNextInQueue(&q);
-    printQueue(&q);
+    printQueue(&commonLine);
 }
 
 
