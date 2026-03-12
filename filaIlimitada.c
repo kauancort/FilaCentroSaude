@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <stdlib.h>
+#include <stdlib.h> //trabalha com a fila, da o malloc pra salvar na memoria e o free pra liberar na memoria
 #include <string.h>
 #include <stdbool.h>
 
@@ -10,6 +10,7 @@ bool isPreferential;
 typedef struct WaitingLine {
     int password;
     char name[15];
+    bool isPreferential;
     struct WaitingLine *next; //serve para apontar para o próximo elemento da fila.
     
 } WaitingLine;
@@ -39,7 +40,7 @@ int empty(Queue *q) {
 
 //novo cliente na fila:
 
-void newPassword(Queue *q, int password, char *name) {
+void newPassword(Queue *q, int password, char *name, bool isPreferential) {
 
    WaitingLine *newUser = (WaitingLine*) malloc(sizeof(WaitingLine));
 
@@ -51,6 +52,7 @@ void newPassword(Queue *q, int password, char *name) {
     newUser -> password = password;
     strcpy(newUser -> name, name);
     newUser -> next = NULL;
+    newUser -> isPreferential = isPreferential;
 
     if(empty(q)) {
         q -> first = newUser;
@@ -74,11 +76,12 @@ void getTicket(Queue *q, char *name) {
 
         if (isPreferential == true)
         {
-    printf("║  Senha: P%03d                ║\n", number);
+    printf("║  Senha: P%03d                 ║\n", number);
         } else{
     printf("║  Senha: C%03d                 ║\n", number);
         }
     printf("║  Nome : %-20s ║\n", name);
+    
     printf("╚══════════════════════════════╝\n");
 }
 
@@ -91,8 +94,9 @@ void catchNextInQueue (Queue *q) {
         return;
     }
 
-    WaitingLine *tmp = q-> first;
-    q -> first = q -> first -> next;
+    WaitingLine *tmp = q -> first;
+    
+    q -> first = q -> first -> next; //avança para o prox elemento da fila 
 
     if (q -> first == NULL)
         q -> end = NULL;
@@ -101,11 +105,11 @@ void catchNextInQueue (Queue *q) {
     printf("╔══════════════════════════════╗\n");
     printf("║        CHAMANDO SENHA        ║\n");
     printf("╠══════════════════════════════╣\n");
-    if (isPreferential == true)
+    if ( tmp->isPreferential == true)
     {
-        printf("║  Senha: P%03d                ║\n", number);
+        printf("║  Senha: P%03d                 ║\n", tmp->password);
     } else{
-        printf("║  Senha: C%03d                ║\n", number);
+        printf("║  Senha: C%03d                 ║\n", tmp->password);
     }
     
     printf("║  Nome : %-20s ║\n", tmp->name);
@@ -114,41 +118,65 @@ void catchNextInQueue (Queue *q) {
     free(tmp);
 }
 
+
 void printQueue(Queue *q) {
-    if(empty(q)) {
+    if (empty(q)) {
         printf("\n");
-        printf("╔════════════════════════════════════╗\n");
-        printf("║              FILA                  ║\n");
-        printf("╠════════════════════════════════════╣\n");
-        printf("║       Sem clientes na fila.        ║\n");
-        printf("╚════════════════════════════════════╝\n");
+        printf("╔══════════════════════════════════════════════════════╗\n");
+        printf("║                       FILA                           ║\n");
+        printf("╠══════════════════════════════════════════════════════╣\n");
+        printf("║              Sem clientes na fila.                   ║\n");
+        printf("╚══════════════════════════════════════════════════════╝\n");
         return;
     }
-            
-        printf("\n");
-        printf("╔════════════════════════════════════╗\n");
-        printf("║              FILA                  ║\n");
-        printf("╠════════════════════════════════════╣\n");
 
-        WaitingLine *aux = q->first;
-        
+   
+    printf("\n");
+printf("╔══════════════════╦══════════════════╗\n");
+printf("║      COMUM       ║   PREFERENCIAL   ║\n");
+printf("╠══════════════════╬══════════════════╣\n");
 
-        while (aux != NULL)
-        {
-            printf("║      Senha: %03d │ %-15s  ║\n",
-                
-                aux->password,
-                aux->name);
+WaitingLine *left = q->first;
+WaitingLine *right = q->first;
 
-            aux = aux->next;
-            
-        }
+while (left != NULL || right != NULL)
+{
+    while (left != NULL && left->isPreferential)
+        left = left->next;
 
-        printf("╚════════════════════════════════════╝\n");
+    while (right != NULL && !right->isPreferential)
+        right = right->next;
 
-    printf("----------------------\n");
-    printf("total de atendimentos ate agora: %d\n\n", q->TotalNumberCalls);
+    if (left == NULL && right == NULL)
+        break;
+
+    printf("║ ");
+
+    if (left != NULL) {
+        printf("C%03d %-11s", left->password, left->name);
+        left = left->next;
+    } else {
+        printf("%-16s", " ");
+    }
+
+    printf(" ║ ");
+
+    if (right != NULL) {
+        printf("P%03d %-11s", right->password, right->name);
+        right = right->next;
+    } else {
+        printf("%-16s", " ");
+    }
+
+    printf(" ║\n");
+}
+
+printf("╚══════════════════╩══════════════════╝\n");
+
+
+
     
+    printf("\nTotal de atendimentos ate agora: %d\n\n", q->TotalNumberCalls);
 }
 
 
@@ -164,9 +192,14 @@ int main() {
     Queue commonLine;
     initQueue(&commonLine);
 
+    newPassword(&commonLine, 10, "kauan", false);
+    newPassword(&commonLine, 11, "wesley", true);
+    newPassword(&commonLine, 12, "davide", false);
+    newPassword(&commonLine, 13, "gabriel", true);
+    newPassword(&commonLine, 14, "leonardo", true);
+
  
 
-     
      do{
           int option;
 
@@ -189,7 +222,7 @@ int main() {
         switch (option) 
         {
             case 1:
-
+                isPreferential = NULL;
                 system("cls");
 
                        printf("\n");
@@ -205,21 +238,24 @@ int main() {
                 if (z == 1)
                 {
                     isPreferential = false;
+
+
                 } else {
                     isPreferential = true;
                 }
                 
-                char name[15];
+                char name[11];
                 printf("digite seu nome: ");
                     scanf("%s", name);
-                newPassword(&commonLine, addPassword(), name);
+                newPassword(&commonLine, addPassword(), name, isPreferential);
 
                 getTicket(&commonLine, name);
 
                 printf("\nPressione ENTER para continuar...");
                     getchar();
                     getchar();
-                
+
+                isPreferential = NULL;
                 break;
             case 2:
                 
