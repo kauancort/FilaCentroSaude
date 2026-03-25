@@ -6,6 +6,7 @@
 //fila encadeada, está muito presente no word, podendo gerar infinitas paginas
 int number = 0;
 bool isPreferential;
+bool lastPreferential = false;
 
 typedef struct WaitingLine {
     int password;
@@ -78,7 +79,7 @@ void getTicket(Queue *q, char *name) {
         {
     printf("║  Senha: P%03d                 ║\n", number);
         } else{
-    printf("║  Senha: C%03d                 ║\n", number);
+    printf("║  Senha: C%03d                  ║\n", number);
         }
     printf("║  Nome : %-20s ║\n", name);
     
@@ -87,34 +88,69 @@ void getTicket(Queue *q, char *name) {
 
 
 void catchNextInQueue (Queue *q) {
-
-    if(empty(q)) {
-
+ 
+    if (empty(q)) {
         printf("sem clientes na fila.\n");
         return;
     }
 
-    WaitingLine *tmp = q -> first;
-    
-    q -> first = q -> first -> next; //avança para o prox elemento da fila 
+    WaitingLine *tmp = NULL;
 
-    if (q -> first == NULL)
-        q -> end = NULL;
+    if (lastPreferential == false) {
+        WaitingLine *atual = q -> first;
+        WaitingLine *anterior = NULL;
+
+        // procura o primeiro preferencial
+        while (atual != NULL && atual->isPreferential == false) {
+            anterior = atual;
+            atual = atual->next;
+        }
+
+        // se encontrou um preferencial
+        if (atual != NULL) {
+            tmp = atual;
+
+            // se o preferencial está no começo
+            if (anterior == NULL) {
+                q->first = atual->next;
+            } else {
+                anterior->next = atual->next;
+            }
+
+            // se removeu o último
+            if (atual == q->end) {
+                q->end = anterior;
+            }
+        }
+    }
+
+    // se não encontrou preferencial, pega o primeiro da fila
+    if (tmp == NULL) {
+        tmp = q->first;
+        q->first = q->first->next;
+
+        if (q->first == NULL) {
+            q->end = NULL;
+        }
+    }
 
     printf("\n");
     printf("╔══════════════════════════════╗\n");
     printf("║        CHAMANDO SENHA        ║\n");
     printf("╠══════════════════════════════╣\n");
-    if ( tmp->isPreferential == true)
-    {
+
+    if (tmp->isPreferential) {
         printf("║  Senha: P%03d                 ║\n", tmp->password);
-    } else{
-        printf("║  Senha: C%03d                 ║\n", tmp->password);
+        lastPreferential = true;
+    } else {
+        printf("║  Senha: C%03d                ║\n", tmp->password);
+        lastPreferential = false;
     }
-    
+
     printf("║  Nome : %-20s ║\n", tmp->name);
     printf("╚══════════════════════════════╝\n");
-    q -> TotalNumberCalls++;
+
+    q->TotalNumberCalls++;
     free(tmp);
 }
 
@@ -185,6 +221,7 @@ int addPassword() {
     return number;
 }
 
+
 int main() {
 
     bool x = true;
@@ -192,13 +229,6 @@ int main() {
     Queue commonLine;
     initQueue(&commonLine);
 
-    newPassword(&commonLine, 10, "kauan", false);
-    newPassword(&commonLine, 11, "wesley", true);
-    newPassword(&commonLine, 12, "davide", false);
-    newPassword(&commonLine, 13, "gabriel", true);
-    newPassword(&commonLine, 14, "leonardo", true);
-
- 
 
      do{
           int option;
@@ -280,16 +310,6 @@ int main() {
                 break;
         }
     } while (x == true);
-    
-    
-
-
-
-
-
-    
+       
     printQueue(&commonLine);
 }
-
-
-
